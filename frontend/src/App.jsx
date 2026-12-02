@@ -470,9 +470,9 @@ function App() {
                 <div className="card space-y-6">
                   <div>
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Driver Workspace</p>
-                    <h2 className="text-xl font-bold text-slate-900">Before You Scan</h2>
+                    <h2 className="text-xl font-bold text-slate-900">For Vehicles Going OUT</h2>
                     <p className="text-sm text-slate-500 mt-1">
-                      Choose an available vehicle and person, then enter the division and reason for the trip.
+                      Choose an available vehicle and driver, then enter the division and reason for the trip.
                     </p>
                   </div>
 
@@ -623,13 +623,14 @@ function App() {
                   )}
                 </div>
                 {driverOptionsLoaded && !driverOptionsError && (
-                  <section className="card mt-4" aria-labelledby="vehicles-out-heading">
-                    <h2 id="vehicles-out-heading" className="text-lg font-semibold text-slate-900">Vehicles currently OUT</h2>
+                  <section className="card mt-4" aria-labelledby="vehicles-in-heading">
+                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Driver Workspace</p>
+                    <h2 className="text-xl font-bold text-slate-900">For Vehicles Coming IN</h2>
                     {openTrips.length === 0 ? (
                       <p className="mt-2 text-sm text-slate-500">No vehicles are currently checked out.</p>
                     ) : (
                       <>
-                        <p className="mt-1 text-sm text-slate-500">Select a vehicle to record its IN mileage.</p>
+                        <p className="mt-1 text-sm text-slate-500">Select the pool vehicle to record its IN mileage.</p>
                         <ul className="mt-4 divide-y divide-slate-100 rounded-lg border border-slate-200">
                           {openTrips.map(trip => (
                             <li key={trip._id}>
