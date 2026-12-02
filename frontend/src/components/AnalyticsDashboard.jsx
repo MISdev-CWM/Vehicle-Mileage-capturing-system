@@ -605,7 +605,7 @@ const ReadingDetailsModal = ({ usage, onClose }) => {
               <span className="rounded-md bg-brand-50 px-2 py-1 font-mono text-xs font-semibold text-brand-700">{usage.vehicleNumber}</span>
             </div>
             <p className="mt-1 text-sm text-slate-500">
-              {usage.employeeId || usage.username || usage.role} | {usage.isPending ? 'Reading received; awaiting the next monthly reading' : 'Complete reading history for this recording gap'}
+              {usage.employeeId || usage.username || usage.role} | {usage.isPending ? 'Reading received; awaiting the next monthly reading' : 'Complete reading history for this driven KM period'}
             </p>
           </div>
           <button type="button" onClick={onClose} className="btn-secondary shrink-0 px-3 py-1.5 text-sm">Close</button>
@@ -946,7 +946,7 @@ const AnalyticsDashboard = () => {
       })
         .then(setOperatorUsage)
         .catch(err => {
-          setOperatorError(err.response?.data?.error || 'Failed to load monthly recording gaps');
+          setOperatorError(err.response?.data?.error || 'Failed to load monthly driven KM records');
         });
     }, 0);
     const refreshTimer = window.setInterval(() => fetchAnalytics({ background: true }), 15000);
@@ -1447,7 +1447,7 @@ const AnalyticsDashboard = () => {
           <div className="rounded-lg bg-slate-50 border border-slate-200 p-4"><p className="text-2xl font-bold text-slate-950">{formatKm(reportDistance)}</p><p className="text-xs text-slate-500 mt-1">Attributed mileage</p></div>
           <div className="rounded-lg bg-slate-50 border border-slate-200 p-4"><p className="text-2xl font-bold text-slate-950">{formatNumber(reportUsers)}</p><p className="text-xs text-slate-500 mt-1">Active operators</p></div>
           <div className="rounded-lg bg-slate-50 border border-slate-200 p-4"><p className="text-2xl font-bold text-slate-950">{formatNumber(reportVehicles)}</p><p className="text-xs text-slate-500 mt-1">Vehicles used</p></div>
-          <div className="rounded-lg bg-slate-50 border border-slate-200 p-4"><p className="text-2xl font-bold text-slate-950">{formatKm(averageGapDistance)}</p><p className="text-xs text-slate-500 mt-1">Average recording gap</p></div>
+          <div className="rounded-lg bg-slate-50 border border-slate-200 p-4"><p className="text-2xl font-bold text-slate-950">{formatKm(averageGapDistance)}</p><p className="text-xs text-slate-500 mt-1">Average driven KM</p></div>
         </div>
       </section>
 
@@ -1455,7 +1455,7 @@ const AnalyticsDashboard = () => {
         <div className="px-6 py-5 border-b border-slate-100 flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-lg font-semibold text-slate-950">Operator &amp; Vehicle Recording Gaps</h3>
+              <h3 className="text-lg font-semibold text-slate-950">Operator &amp; Vehicle Driven KM</h3>
               {isCurrentOperatorMonth && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
                   <span className="relative flex h-2 w-2" aria-hidden="true">
@@ -1468,7 +1468,7 @@ const AnalyticsDashboard = () => {
             </div>
             <p className="text-sm text-slate-500 mt-1">First-to-last odometer difference for each continuous operator and vehicle session.</p>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="text-slate-500">{completedOperatorGaps} completed {completedOperatorGaps === 1 ? 'gap' : 'gaps'}</span>
+              <span className="text-slate-500">{completedOperatorGaps} completed {completedOperatorGaps === 1 ? 'driven KM record' : 'driven KM records'}</span>
               {pendingOperatorReadings > 0 && (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-amber-800">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
@@ -1611,7 +1611,7 @@ const AnalyticsDashboard = () => {
         )}
 
         {operatorUsage.length === 0 ? (
-          <EmptyState title="No readings in this range" text="Monthly readings and completed mileage gaps will appear here." />
+          <EmptyState title="No readings in this range" text="Monthly readings and completed driven KM records will appear here." />
         ) : (
           <div className="w-full overflow-hidden">
             <table className="w-full table-fixed">
@@ -1634,7 +1634,7 @@ const AnalyticsDashboard = () => {
                   <th className="px-2 py-3 text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500">Last recording</th>
                   <th className="px-2 py-3 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500">Start km</th>
                   <th className="px-2 py-3 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500">End km</th>
-                  <th className="px-2 py-3 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500">Mileage Gap</th>
+                  <th className="px-2 py-3 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500">Driven KM</th>
                   <th className="px-1 py-3 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500">Days</th>
                   <th className="py-3 pl-1 pr-4 text-right text-[11px] font-semibold uppercase tracking-wide text-slate-500 break-words">Recordings</th>
                 </tr>
@@ -1690,7 +1690,7 @@ const AnalyticsDashboard = () => {
         <div className="px-6 py-5 border-b border-slate-100 flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4">
           <div>
             <h3 className="text-lg font-semibold text-slate-950">User mileage contribution</h3>
-            <p className="text-sm text-slate-500 mt-1">Compare each user or driver&apos;s share of first-to-last mileage gaps.</p>
+            <p className="text-sm text-slate-500 mt-1">Compare each user or driver&apos;s share of first-to-last driven KM.</p>
             <p className="text-xs font-semibold text-slate-500 mt-2">{contributionSummary.length} operators</p>
           </div>
           <DateRangeFilter
@@ -1715,7 +1715,7 @@ const AnalyticsDashboard = () => {
                 <thead><tr className="bg-slate-50 border-b border-slate-200">
                   <th className="px-4 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">User</th>
                   <th className="px-2 py-3 text-right text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Km</th>
-                  <th className="px-2 py-3 text-right text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Gaps</th>
+                  <th className="px-2 py-3 text-right text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Driven KM</th>
                   <th className="px-2 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Vehicle</th>
                   <th className="px-2 py-3 text-left text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Last activity</th>
                 </tr></thead>

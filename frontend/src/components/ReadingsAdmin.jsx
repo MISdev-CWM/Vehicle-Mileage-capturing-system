@@ -945,7 +945,7 @@ const ReadingsAdmin = () => {
                     ['Out Meter', 'text-right'],
                     ['Out Time', 'text-left'],
                     ['Out Driver', 'text-left'],
-                    ['Gap', 'text-right'],
+                    ['Driven KM', 'text-right'],
                   ].map(([heading, align]) => (
                     <th
                       key={heading}
