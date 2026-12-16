@@ -354,7 +354,7 @@ const getExportMileage = async (reading) => {
     ]
   })
     .sort(latestReadingOrder)
-    .select('extractedMileage meterType')
+    .select('extractedMileage meterType readingDate submittedBy driverName reason')
     .lean();
 
   if (!previousReading || (reading.meterType === 'in' && previousReading.meterType !== 'out')) {
@@ -363,16 +363,26 @@ const getExportMileage = async (reading) => {
 
   return {
     beforeMileage: previousReading.extractedMileage,
-    mileageGap: reading.extractedMileage - previousReading.extractedMileage
+    mileageGap: reading.extractedMileage - previousReading.extractedMileage,
+    previousReadingId: previousReading._id.toString(),
+    previousReadingDate: previousReading.readingDate,
+    previousSubmittedBy: previousReading.submittedBy,
+    previousDriverName: previousReading.driverName,
+    previousReason: previousReading.reason
   };
 };
 
 const formatAdminReadings = async (readings, includeMileageGap) => {
   if (readings.length === 0) return [];
 
-  const submittedByValues = [...new Set(readings.map(reading => String(reading.submittedBy || '')).filter(Boolean))];
+  const exportMileage = includeMileageGap ? await Promise.all(readings.map(getExportMileage)) : [];
+  const submittedByValues = [...new Set([
+    ...readings.map(reading => String(reading.submittedBy || '')),
+    ...exportMileage.map(mileage => String(mileage.previousSubmittedBy || ''))
+  ].filter(Boolean))];
   const objectIdValues = submittedByValues.filter(value => /^[a-f\d]{24}$/i.test(value));
-  const [users, exportMileage] = await Promise.all([
+  const vehicleNumbers = [...new Set(readings.map(reading => reading.vehicleId))];
+  const [users, vehicles] = await Promise.all([
     User.find({
       $or: [
         ...(objectIdValues.length ? [{ _id: { $in: objectIdValues } }] : []),
@@ -380,8 +390,9 @@ const formatAdminReadings = async (readings, includeMileageGap) => {
         { employeeId: { $in: submittedByValues } }
       ]
     }).select('name username employeeId'),
-    includeMileageGap ? Promise.all(readings.map(getExportMileage)) : []
+    Vehicle.find({ vehicleNumber: { $in: vehicleNumbers } }).select('vehicleNumber ownership').lean()
   ]);
+  const ownershipByVehicle = new Map(vehicles.map(vehicle => [vehicle.vehicleNumber, vehicle.ownership]));
   const userMap = new Map();
   users.forEach(user => {
     userMap.set(user._id.toString(), user);
@@ -390,9 +401,14 @@ const formatAdminReadings = async (readings, includeMileageGap) => {
   });
   return readings.map((reading, index) => {
     const user = userMap.get(String(reading.submittedBy));
+    const previousUser = userMap.get(String(exportMileage[index]?.previousSubmittedBy || ''));
     return {
       ...reading.toObject(),
       ...exportMileage[index],
+      ownership: ownershipByVehicle.get(reading.vehicleId) || null,
+      previousSubmittedByName: exportMileage[index]?.previousSubmittedBy
+        ? previousUser?.name || previousUser?.username || 'Unknown User'
+        : null,
       submittedByName: user?.name || user?.username || 'Unknown User'
     };
   });
